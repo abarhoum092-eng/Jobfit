@@ -63,8 +63,8 @@ btn.addEventListener('click', async () => {
     const idx = raw.search(/COVER LETTER/i);
     if (idx > 0) {
       let resumePart = raw.slice(0, idx);
-      let letterPart = raw.slice(idx).replace(/^\W*COVER LETTER\W*/i, '');
-      resumePart = resumePart.replace(/^\W*TAILORED RESUME\W*/i, '');
+      let letterPart = raw.slice(idx).replace(/^[\s#*:\-]*COVER LETTER[\s#*:\-]*/i, '');
+      resumePart = resumePart.replace(/^[\s#*:\-]*TAILORED RESUME[\s#*:\-]*/i, '');
       cards.appendChild(makeCard('Your tailored resume', clean(resumePart)));
       cards.appendChild(makeCard('Your cover letter', clean(letterPart)));
     } else {
