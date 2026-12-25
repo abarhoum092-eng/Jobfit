@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     'RESUME:\n' + resume.slice(0, 8000) + '\n\nJOB DESCRIPTION:\n' + job.slice(0, 6000);
   try {
     const r = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + process.env.GEMINI_API_KEY,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + process.env.GEMINI_API_KEY,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
