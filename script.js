@@ -8,7 +8,7 @@ function clean(text) {
     .replace(/\*(.*?)\*/g, '$1')
     .replace(/^#+\s*/gm, '')
     .replace(/^\s*[-_]{3,}\s*$/gm, '')
-    .replace(/^\s*\*\s+/gm, '• ')
+    .replace(/^\s*\*\s+/gm, '\u2022 ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -24,8 +24,12 @@ function makeCard(title, body) {
   copy.className = 'copy';
   copy.textContent = 'Copy';
   copy.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(body);
-    copy.textContent = 'Copied';
+    try {
+      await navigator.clipboard.writeText(body);
+      copy.textContent = 'Copied';
+    } catch (e) {
+      copy.textContent = 'Press and hold to copy';
+    }
     setTimeout(() => (copy.textContent = 'Copy'), 1500);
   });
   head.appendChild(h);
@@ -56,12 +60,13 @@ btn.addEventListener('click', async () => {
     });
     const data = await res.json();
     const raw = data.text || data.error || 'Something went wrong.';
-    const parts = raw.split(/^\s*#*\s*\**\s*COVER LETTER\s*\**\s*$/im);
-    if (parts.length > 1) {
-      const resumeText = clean(parts[0].replace(/^\s*#*\s*\**\s*TAILORED RESUME\s*\**\s*$/im, ''));
-      const letterText = clean(parts[1]);
-      cards.appendChild(makeCard('Your tailored resume', resumeText));
-      cards.appendChild(makeCard('Your cover letter', letterText));
+    const idx = raw.search(/COVER LETTER/i);
+    if (idx > 0) {
+      let resumePart = raw.slice(0, idx);
+      let letterPart = raw.slice(idx).replace(/^\W*COVER LETTER\W*/i, '');
+      resumePart = resumePart.replace(/^\W*TAILORED RESUME\W*/i, '');
+      cards.appendChild(makeCard('Your tailored resume', clean(resumePart)));
+      cards.appendChild(makeCard('Your cover letter', clean(letterPart)));
     } else {
       cards.appendChild(makeCard('Your result', clean(raw)));
     }
